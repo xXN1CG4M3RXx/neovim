@@ -15,20 +15,23 @@ return {
     "williamboman/mason-lspconfig.nvim",
     dependencies = { "williamboman/mason.nvim" },
     opts = {
-      ensure_installed = {
-        "ts_ls",        -- TypeScript / JavaScript / React
-        "pyright",      -- Python
-        "lua_ls",       -- Lua
-        "dockerls",     -- Dockerfile
-        "yamlls",       -- YAML
-        "jsonls",       -- JSON
-        "bashls",       -- Bash
-        "marksman",     -- Markdown
-        "jdtls",        -- Java (m320)
-        "rust_analyzer", -- Rust
-      },
-      automatic_installation = true,
-    },
+          ensure_installed = {
+            "ts_ls",        -- TypeScript / JavaScript / React
+            "pyright",      -- Python
+            "lua_ls",       -- Lua
+            "dockerls",     -- Dockerfile
+            "yamlls",       -- YAML
+            "jsonls",       -- JSON
+            "bashls",       -- Bash
+            "marksman",     -- Markdown
+            "rust_analyzer", -- Rust
+            -- jdtls is NOT here: installed manually (mason registry pins a dead
+            -- snapshot URL) — see the jdtls setup below.
+          },
+          -- Off: otherwise mason tries to auto-install jdtls (enabled but not in
+          -- mason) and fails with the dead URL on every buffer event.
+          automatic_installation = false,
+        },
   },
   {
     "neovim/nvim-lspconfig",

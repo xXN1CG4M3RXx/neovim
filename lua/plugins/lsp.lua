@@ -78,16 +78,28 @@ return {
       })
       vim.lsp.enable("lua_ls")
 
-      -- jdtls needs a workspace data dir
-      vim.lsp.config("jdtls", {
-        capabilities = capabilities,
-        on_attach = on_attach,
-        cmd = {
-          "jdtls",
-          "-data", vim.fn.stdpath("data") .. "/jdtls/workspace",
-        },
-      })
-      vim.lsp.enable("jdtls")
+      -- jdtls: installed manually (the mason registry pins a dead snapshot URL)
+            -- tarball extracted to ~/.local/share/nvim/jdtls/
+            local jdtls_dir = vim.fn.stdpath("data") .. "/jdtls"
+            local launcher = vim.fn.glob(jdtls_dir .. "/plugins/org.eclipse.equinox.launcher_*.jar")
+            if launcher ~= "" then
+              vim.lsp.config("jdtls", {
+                capabilities = capabilities,
+                on_attach = on_attach,
+                cmd = {
+                  "java",
+                  "-Declipse.application=org.eclipse.jdt.ls.core.id1",
+                  "-Dosgi.bundles.defaultStartLevel=4",
+                  "-Declipse.product=org.eclipse.jdt.ls.core.product",
+                  "-Dlog.level=ALL",
+                  "-Xmx1G",
+                  "-jar", launcher,
+                  "-configuration", jdtls_dir .. "/config_linux",
+                  "-data", jdtls_dir .. "/workspace",
+                },
+              })
+              vim.lsp.enable("jdtls")
+            end
     end,
   },
 }

@@ -1,4 +1,4 @@
--- LSP: mason (server manager) + lspconfig (clients)
+-- LSP: mason (server manager) + native vim.lsp.config (nvim 0.11+ API)
 
 return {
   {
@@ -38,7 +38,6 @@ return {
       "saghen/blink.cmp",
     },
     config = function()
-      local lspconfig = require("lspconfig")
       local capabilities = require("blink.cmp").get_lsp_capabilities()
 
       local on_attach = function(_, bufnr)
@@ -54,33 +53,33 @@ return {
       end
 
       local servers = {
-        ts_ls = {},
-        pyright = {},
-        lua_ls = {
-          settings = {
-            Lua = {
-              workspace = { checkThirdParty = false },
-              telemetry = { enable = false },
-              diagnostics = { globals = { "vim" } },
-            },
-          },
-        },
-        dockerls = {},
-        yamlls = {},
-        jsonls = {},
-        bashls = {},
-        marksman = {},
-        rust_analyzer = {},
+        "ts_ls", "pyright", "dockerls", "yamlls", "jsonls", "bashls", "marksman", "rust_analyzer",
       }
 
-      for server, opts in pairs(servers) do
-        opts.capabilities = capabilities
-        opts.on_attach = on_attach
-        lspconfig[server].setup(opts)
+      for _, server in ipairs(servers) do
+        vim.lsp.config(server, {
+          capabilities = capabilities,
+          on_attach = on_attach,
+        })
+        vim.lsp.enable(server)
       end
 
+      -- lua_ls: disable telemetry, know about vim globals
+      vim.lsp.config("lua_ls", {
+        capabilities = capabilities,
+        on_attach = on_attach,
+        settings = {
+          Lua = {
+            workspace = { checkThirdParty = false },
+            telemetry = { enable = false },
+            diagnostics = { globals = { "vim" } },
+          },
+        },
+      })
+      vim.lsp.enable("lua_ls")
+
       -- jdtls needs a workspace data dir
-      lspconfig.jdtls.setup({
+      vim.lsp.config("jdtls", {
         capabilities = capabilities,
         on_attach = on_attach,
         cmd = {
@@ -88,6 +87,7 @@ return {
           "-data", vim.fn.stdpath("data") .. "/jdtls/workspace",
         },
       })
+      vim.lsp.enable("jdtls")
     end,
   },
 }

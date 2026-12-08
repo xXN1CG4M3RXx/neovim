@@ -14,7 +14,7 @@ local function read_kitty_theme()
 
   local colors = {}
   for line in content:gmatch("[^\r\n]+") do
-    local key, hex = line:match("^(%w+)%s+#(%x%x%x%x%x%x)$")
+    local key, hex = line:match("^([%w_]+)%s+#(%x%x%x%x%x%x)$")
     if key and hex then
       colors[key] = "#" .. hex
     end
@@ -56,7 +56,18 @@ local function hl(group, fg_, bg_, style)
   local attrs = {}
   if fg_ then attrs.fg = fg_ end
   if bg_ then attrs.bg = bg_ end
-  if style then attrs.style = style end
+  if style then
+    for s in style:gmatch("[^,]+") do
+      s = s:gsub("%s+", "")
+      if s == "bold" then attrs.bold = true
+      elseif s == "italic" then attrs.italic = true
+      elseif s == "underline" then attrs.underline = true
+      elseif s == "undercurl" then attrs.undercurl = true
+      elseif s == "strikethrough" then attrs.strikethrough = true
+      elseif s == "reverse" then attrs.reverse = true
+      end
+    end
+  end
   vim.api.nvim_set_hl(0, group, attrs)
 end
 
